@@ -8187,9 +8187,9 @@ function openUpdateNotes(){
   const message = document.getElementById('customModalMessage');
   message.innerHTML = `
     <div class="update-notes">
-      <div class="update-notes-date">更新日期 2026/11/30</div>
+      <div class="update-notes-date">更新日期 2026/12/02</div>
       <section class="update-notes-section">
-        <h4 class="update-notes-heading">近期改動</h4>
+        <h4 class="update-notes-heading">BX-II 副站創立</h4>
         <ul class="update-notes-list">
           <li>優化雲端同步，減少重複讀取與未變更資料的寫入，保留完整賽程與即時比分。</li>
           <li>監聽失敗時只重連異常部分，保留正常賽程連線，減少整份賽程重讀。</li>
