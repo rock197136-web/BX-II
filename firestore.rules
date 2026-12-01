@@ -1,0 +1,191 @@
+rules_version = '2';
+// BX-II V3.47 prototype security rules.
+// Schema: events/{randomId}: tournament metadata + immutable ownerId + codeRevision.
+// events/{id}/matches/{id}: V3.47 bracket/score payload, bounded fields/arrays.
+// Share codes are exactly 4 uppercase letters/digits (explicit product choice).
+// eventCodes/{code}: immutable {kind:ref|viewer,target,revision,createdAt}; no list.
+// events/{id}/members/{uid}: self-only {role,code,revision}, validated code proof.
+// events/{id}/private/access: {refCode,revision}, current referees only.
+// archives/{id}, /detail/main: Google-account owner only, never public.
+// Capabilities: code possession grants membership; old code cannot grant new access.
+// Existing members retain read access after code rotation, but old ref membership
+// loses write access until it presents the newest referee code. Owner retains access.
+// Bounds preserve V3.47 structures. Nested player/score/archive payload validation
+// remains a prototype limitation; all authority fields are separate and protected.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function shareCode(s) { return s is string && s.matches('^[A-Z0-9]{4}$'); }
+    function signedIn() { return request.auth != null; }
+    function own(uid) { return signedIn() && request.auth.uid == uid; }
+    function short(s, max) { return s is string && s.size() <= max; }
+    function nullableString(s, max) { return s == null || short(s,max); }
+    function number(n, max) { return n is number && n >= 0 && n <= max; }
+    function optString(d,k,max) { return !(k in d) || nullableString(d[k],max); }
+    function optBool(d,k) { return !(k in d) || d[k] is bool; }
+    function optNumber(d,k,max) { return !(k in d) || number(d[k],max); }
+    function fmt(f) { return f in ['knockout','double_elimination','single','double','team3v3']; }
+    function event(id) { return get(/databases/$(database)/documents/events/$(id)).data; }
+    function eventAfter(id) { return getAfter(/databases/$(database)/documents/events/$(id)).data; }
+    function membership(id) { return get(/databases/$(database)/documents/events/$(id)/members/$(request.auth.uid)).data; }
+    function owner(id) { return signedIn() && event(id).ownerId == request.auth.uid; }
+    function reader(id) {
+      return signedIn() && (owner(id) ||
+        (exists(/databases/$(database)/documents/events/$(id)) &&
+         exists(/databases/$(database)/documents/events/$(id)/members/$(request.auth.uid))));
+    }
+    function editor(id) {
+      return signedIn() && (owner(id) ||
+        (membership(id).role == 'referee' && membership(id).revision == event(id).codeRevision));
+    }
+    function editorAfter(id) {
+      return signedIn() && (eventAfter(id).ownerId == request.auth.uid || editor(id));
+    }
+    function validPanel(p) {
+      return p is map && p.keys().hasAll(['id','matchId','label']) && p.keys().hasOnly(['id','matchId','label']) &&
+        short(p.id,128) && nullableString(p.matchId,64) && short(p.label,200);
+    }
+    function validPanels(p) {
+      return p is list && p.size()<=12 &&
+        (p.size()<=0 || validPanel(p[0])) &&
+        (p.size()<=1 || validPanel(p[1])) &&
+        (p.size()<=2 || validPanel(p[2])) &&
+        (p.size()<=3 || validPanel(p[3])) &&
+        (p.size()<=4 || validPanel(p[4])) &&
+        (p.size()<=5 || validPanel(p[5])) &&
+        (p.size()<=6 || validPanel(p[6])) &&
+        (p.size()<=7 || validPanel(p[7])) &&
+        (p.size()<=8 || validPanel(p[8])) &&
+        (p.size()<=9 || validPanel(p[9])) &&
+        (p.size()<=10 || validPanel(p[10])) &&
+        (p.size()<=11 || validPanel(p[11]));
+    }
+    function validEvent(d) {
+      return d.keys().hasAll(['name','pointsToWin','format','status','players','teams','currentRound','ownerId','codeRevision','viewerCode','updatedAt']) &&
+        d.keys().hasOnly(['name','pointsToWin','format','status','players','teams','currentRound','ownerId','codeRevision','viewerCode','updatedAt','quickMode','bracketCourtCount','shuffleAt','shuffleCount','shuffleStep','shuffleTick','refereePanels']) &&
+        short(d.name,200) && d.name.size()>0 && number(d.pointsToWin,100) && d.pointsToWin>=1 && fmt(d.format) &&
+        d.status in ['registration','running','completed'] && d.players is list && d.players.size()<=256 &&
+        d.teams is list && d.teams.size()<=128 && number(d.currentRound,1024) &&
+        short(d.ownerId,128) && d.ownerId.size()>0 && d.codeRevision is int && d.codeRevision>=1 && d.codeRevision<=100000 &&
+        shareCode(d.viewerCode) && d.updatedAt == request.time &&
+        optBool(d,'quickMode') && optNumber(d,'bracketCourtCount',64) &&
+        optNumber(d,'shuffleAt',4102444800000) && optNumber(d,'shuffleTick',4102444800000) &&
+        (!('shuffleCount' in d) || d.shuffleCount in [1,5]) &&
+        (!('shuffleStep' in d) || (d.shuffleStep is int && d.shuffleStep>=-1 && d.shuffleStep<=5)) &&
+        (!('refereePanels' in d) || validPanels(d.refereePanels));
+    }
+    function validCode(d) {
+      return d.keys().hasAll(['kind','target','revision','createdAt']) &&
+        d.keys().hasOnly(['kind','target','revision','createdAt']) && d.kind in ['ref','viewer'] &&
+        short(d.target,128) && d.target.size()>=20 && d.revision is int && d.revision>=1 &&
+        d.revision == eventAfter(d.target).codeRevision && d.createdAt == request.time;
+    }
+    function validMember(id,d) {
+      let c = getAfter(/databases/$(database)/documents/eventCodes/$(d.code)).data;
+      return d.keys().hasAll(['role','code','revision']) && d.keys().hasOnly(['role','code','revision']) &&
+        d.role in ['referee','viewer'] && shareCode(d.code) && d.revision is int &&
+        c.target == id && c.revision == d.revision && eventAfter(id).codeRevision == d.revision &&
+        ((d.role=='referee' && c.kind=='ref') || (d.role=='viewer' && c.kind=='viewer'));
+    }
+    function validPrivate(id,d) {
+      let c = getAfter(/databases/$(database)/documents/eventCodes/$(d.refCode)).data;
+      return d.keys().hasOnly(['refCode','revision']) && shareCode(d.refCode) && d.revision is int && d.revision==eventAfter(id).codeRevision &&
+        c.kind=='ref' && c.target==id && c.revision==d.revision;
+    }
+    function validSource(s) {
+      return s == null || (s is map && s.keys().hasOnly(['player','matchId','result']) &&
+        optString(s,'player',64) && optString(s,'matchId',64) &&
+        (!('result' in s) || s.result in ['winner','loser']));
+    }
+    function validBattle(b) {
+      return b == null || (b is map &&
+        b.keys().hasOnly(['orderA','orderB','damage','eliminated','activeA','activeB','queueA','queueB','started']) &&
+        b.orderA is list && b.orderA.size()<=3 && b.orderB is list && b.orderB.size()<=3 &&
+        b.damage is map && b.damage.size()<=6 && b.eliminated is list && b.eliminated.size()<=6 &&
+        nullableString(b.activeA,64) && nullableString(b.activeB,64) &&
+        b.queueA is list && b.queueA.size()<=3 && b.queueB is list && b.queueB.size()<=3 && b.started is bool);
+    }
+    function validMatch(d) {
+      return d.keys().hasAll(['id','round','playerA','playerB','log','pointsA','pointsB','status','winner','completedAt']) &&
+        d.keys().hasOnly(['id','round','playerA','playerB','log','pointsA','pointsB','status','winner','completedAt',
+          'nextMatchId','nextSlot','loserNextMatchId','loserNextSlot','isBye','thirdPlace','quickWin','forfeited',
+          'bracket','bracketRound','sourceA','sourceB','inactive','displayMatchNo','teamBattle','bracketStage']) &&
+        short(d.id,64) && d.id.size()>0 && number(d.round,1024) && nullableString(d.playerA,64) && nullableString(d.playerB,64) &&
+        d.log is list && d.log.size()<=256 && number(d.pointsA,1000) && number(d.pointsB,1000) &&
+        d.status in ['pending','completed'] && nullableString(d.winner,64) &&
+        (d.completedAt==null || number(d.completedAt,4102444800000)) &&
+        optString(d,'nextMatchId',64) && optString(d,'loserNextMatchId',64) &&
+        (!('nextSlot' in d) || d.nextSlot in [null,'A','B']) &&
+        (!('loserNextSlot' in d) || d.loserNextSlot in [null,'A','B']) &&
+        optBool(d,'isBye') && optBool(d,'thirdPlace') && optBool(d,'quickWin') && optBool(d,'forfeited') && optBool(d,'inactive') &&
+        (!('bracket' in d) || d.bracket in ['winners','losers','final']) &&
+        optNumber(d,'bracketRound',1024) && optNumber(d,'displayMatchNo',65536) &&
+        (!('sourceA' in d) || validSource(d.sourceA)) && (!('sourceB' in d) || validSource(d.sourceB)) &&
+        (!('teamBattle' in d) || validBattle(d.teamBattle)) &&
+        (!('bracketStage' in d) || d.bracketStage in ['live','next']);
+    }
+    function validArchive(d) {
+      return d.keys().hasAll(['title','format','playerCount','matchCount','champion','runnerUp','third','savedRole','playerNames','originalEventCode','completedAt','ownerId','ownerName','ownerEmail','archivedAt','detailSplit']) &&
+        d.keys().hasOnly(['title','format','playerCount','matchCount','champion','runnerUp','third','savedRole','playerNames','originalEventCode','completedAt','ownerId','ownerName','ownerEmail','archivedAt','detailSplit','archiveSourceKey','importedFromCode','eventAt','players','matches']) &&
+        short(d.title,200) && d.title.size()>0 && fmt(d.format) && number(d.playerCount,256) && number(d.matchCount,65536) &&
+        nullableString(d.champion,200) && nullableString(d.runnerUp,200) && nullableString(d.third,200) &&
+        d.savedRole in ['referee','viewer','import'] && d.playerNames is list && d.playerNames.size()<=256 &&
+        nullableString(d.originalEventCode,128) && number(d.completedAt,4102444800000) &&
+        short(d.ownerId,128) && short(d.ownerName,200) && short(d.ownerEmail,320) &&
+        d.archivedAt is timestamp && d.detailSplit is bool && optString(d,'archiveSourceKey',200) &&
+        optString(d,'importedFromCode',128) && (!('eventAt' in d) || d.eventAt==null || number(d.eventAt,4102444800000)) &&
+        (!('players' in d) || (d.players is list && d.players.size()<=256)) &&
+        (!('matches' in d) || (d.matches is list && d.matches.size()<=65536));
+    }
+    function validDetail(d) {
+      return d.keys().hasAll(['ownerId','players','matches']) && d.keys().hasOnly(['ownerId','players','matches']) &&
+        short(d.ownerId,128) && d.players is list && d.players.size()<=256 && d.matches is list && d.matches.size()<=65536;
+    }
+    match /eventCodes/{code} {
+      allow get: if signedIn() && shareCode(code);
+      allow list,update,delete: if false;
+      allow create: if signedIn() && shareCode(code) && validCode(request.resource.data) && editorAfter(request.resource.data.target);
+    }
+    match /events/{id} {
+      allow get: if signedIn() && (!exists(/databases/$(database)/documents/events/$(id)) || reader(id));
+      allow list,delete: if false;
+      allow create: if own(request.resource.data.ownerId) && id.size()>=20 && id.size()<=128 &&
+        validEvent(request.resource.data) && request.resource.data.codeRevision==1;
+      allow update: if editor(id) && validEvent(request.resource.data) &&
+        request.resource.data.ownerId==resource.data.ownerId &&
+        (request.resource.data.codeRevision==resource.data.codeRevision || request.resource.data.codeRevision==resource.data.codeRevision+1) &&
+        (request.resource.data.viewerCode==resource.data.viewerCode ||
+          (request.resource.data.codeRevision==resource.data.codeRevision+1 &&
+           getAfter(/databases/$(database)/documents/eventCodes/$(request.resource.data.viewerCode)).data.target==id &&
+           getAfter(/databases/$(database)/documents/eventCodes/$(request.resource.data.viewerCode)).data.kind=='viewer' &&
+           getAfter(/databases/$(database)/documents/eventCodes/$(request.resource.data.viewerCode)).data.revision==request.resource.data.codeRevision));
+      match /members/{uid} {
+        allow get: if own(uid);
+        allow list,delete: if false;
+        allow create,update: if own(uid) && validMember(id,request.resource.data);
+      }
+      match /private/{docId} {
+        allow get: if docId=='access' && editor(id);
+        allow list,delete: if false;
+        allow create,update: if docId=='access' && editorAfter(id) && validPrivate(id,request.resource.data);
+      }
+      match /matches/{matchId} {
+        allow read: if reader(id);
+        allow create,update: if editorAfter(id) && validMatch(request.resource.data) && request.resource.data.id==matchId;
+        allow delete: if editor(id);
+      }
+    }
+    match /archives/{id} {
+      allow read: if own(resource.data.ownerId);
+      allow create: if own(request.resource.data.ownerId) && validArchive(request.resource.data) && request.resource.data.archivedAt==request.time;
+      allow update: if own(resource.data.ownerId) && request.resource.data.ownerId==resource.data.ownerId && validArchive(request.resource.data) &&
+        (request.resource.data.archivedAt==resource.data.archivedAt || request.resource.data.archivedAt==request.time);
+      allow delete: if own(resource.data.ownerId);
+      match /detail/{detailId} {
+        allow read: if detailId=='main' && own(get(/databases/$(database)/documents/archives/$(id)).data.ownerId);
+        allow create,update: if detailId=='main' && own(request.resource.data.ownerId) && validDetail(request.resource.data) &&
+          own(getAfter(/databases/$(database)/documents/archives/$(id)).data.ownerId);
+        allow delete: if own(get(/databases/$(database)/documents/archives/$(id)).data.ownerId);
+      }
+    }
+  }
+}
