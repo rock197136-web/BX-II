@@ -5005,3 +5005,46 @@ html:has(#drawReader[open]), body:has(#drawReader[open]) {overflow:hidden;}
 }
 
 .site-badge{font:700 12px sans-serif;color:#ffb44d;letter-spacing:.05em;padding:6px 8px;border:1px solid #815523;border-radius:5px}.cloud-code-display{overflow-wrap:anywhere}
+
+/* 候場卡：依對戰姓名自適應寬度，手機可橫向滑動。 */
+.viewer-mode .player-next-match-cards:not(.hidden) {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:stretch;
+  justify-content:flex-start;
+  min-width:0;
+  gap:8px;
+}
+.viewer-mode .player-next-match-cards .player-next-match-card {
+  flex:0 0 auto;
+  width:max-content;
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+  gap:8px;
+}
+.viewer-mode .player-next-match-cards .player-next-match-copy {
+  flex:1 1 auto;
+  min-width:0;
+}
+@media(max-width:700px) {
+  .viewer-mode .player-next-match-cards:not(.hidden) {
+    flex-wrap:nowrap;
+    margin-inline:-2px;
+    padding:3px 2px 7px;
+    overflow-x:auto;
+    overscroll-behavior-x:contain;
+    scroll-padding-inline:2px;
+    scroll-snap-type:x proximity;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(var(--ui-e9bb68),.48) transparent;
+  }
+  .viewer-mode .player-next-match-cards .player-next-match-card {
+    min-height:49px;
+    padding-inline:10px;
+    scroll-snap-align:start;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .viewer-mode .player-next-match-cards:not(.hidden) { scroll-snap-type:none; }
+}
