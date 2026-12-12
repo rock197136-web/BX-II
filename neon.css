@@ -1,0 +1,166 @@
+/* BX-II • Glass. Presentation only. Keep component geometry and type intact. */
+:root {
+  --bg:#000; --panel:#0e0f10; --panel-2:#141516;
+  --border:#303136; --text:#f5f6f7; --muted:#adb1b7;
+  --prism-image:url('bx-ii-preview-glass-v3.jpg?v=20261212');
+  --prism-filter:url('#bx-prism');
+  --tint:var(--theme-rgb,0,229,255);
+  --edge:rgba(var(--tint),.21);
+  --glass:linear-gradient(135deg,rgba(var(--tint),.066),transparent 43%,rgba(var(--tint),.021)),rgba(12,13,14,.91);
+  --mist:
+    radial-gradient(ellipse 52% 34% at 92% 9%,rgba(var(--tint),.25),rgba(var(--tint),.09) 43%,transparent 98%),
+    radial-gradient(ellipse 55% 34% at 4% 80%,rgba(var(--tint),.226),rgba(var(--tint),.083) 48%,transparent 100%),
+    radial-gradient(ellipse 38% 20% at 78% 101%,rgba(var(--tint),.09),transparent 100%);
+}
+:root[data-color-theme=rose] {--prism-filter:url('#bx-rose')}
+:root[data-color-theme=violet] {--prism-filter:url('#bx-violet')}
+:root[data-color-theme=clawgreen] {--prism-filter:url('#bx-clawgreen')}
+:root[data-color-theme=amber] {--prism-filter:brightness(1)}
+html,body {background:#000;color:var(--text)}
+body::before {
+  position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:1;
+  background:var(--mist);animation:none;
+}
+body .header,body .container {background:transparent}
+.header .logo-img,.bracket-watermark {filter:var(--prism-filter)}
+body .header .version-info,body .header .pwa-install-btn {color:#ced1d5}
+body .header .pwa-install-btn {background:#141517;border-color:var(--edge)}
+/* Decorative layers reuse the existing share art, cropped above its wordmark. */
+body:not(.referee-view) .header .identity-card {
+  background:linear-gradient(104deg,rgba(var(--tint),.062),#060708b3 48%,rgba(var(--tint),.1)),
+    repeating-linear-gradient(90deg,rgba(var(--tint),.05) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(0deg,rgba(var(--tint),.05) 0 1px, transparent 1px 24px),#08090a;
+  border-color:rgba(var(--tint),.32);
+  box-shadow:inset 0 1px 0 rgba(var(--tint),.13),0 7px 24px #0003;
+}
+body:not(.referee-view) .header .identity-card::after {
+  content:''; position:absolute; pointer-events:none; z-index:-1;
+  inset:0 -20px 0 auto; height:100%; width:clamp(168px,33%,390px); aspect-ratio:auto;
+  transform:none; mask:linear-gradient(90deg,transparent,#000 43%);
+  background:var(--prism-image) 50% 27% / 173% auto no-repeat;
+  filter:var(--prism-filter); mix-blend-mode:screen; opacity:.84;
+}
+body:not(.referee-view) .header .identity-card::before {
+  content:'';position:absolute;pointer-events:none;z-index:-1;inset:0 auto 0 0;width:30%;
+  background:var(--prism-image) left 36% / 380% auto no-repeat;
+  mask:linear-gradient(90deg,black,transparent);filter:var(--prism-filter) brightness(2.4);
+  mix-blend-mode:screen;opacity:.67;
+}
+body:not(.referee-view) .header .identity-card .identity-name,
+body.referee-view .header .identity-name {
+  color:#f5fbff;text-shadow:0 2px 5px #000,0 0 16px #000;
+}
+body .cloud-status-btn,body .btn-dark,body .btn-ghost,body .tab:not(.active),body .theme-trigger {
+  background-color:#121314;border-color:#393b3d;color:#e2e5e8;
+}
+body .tabs .tab.active {
+  color:var(--cyan-soft); border-color:rgba(var(--theme-rgb),.45);
+  background:linear-gradient(180deg,rgba(var(--theme-rgb),.14),rgba(var(--theme-rgb),.04)),#0b0c0e;
+  box-shadow:inset 0 -2px rgb(var(--theme-rgb)),inset 0 1px #ceffff14;
+}
+@media(max-width:700px) {
+  body .tabs {background:#08090afa;border-top-color:#282b2e}
+  body .tabs .tab:not(.active) {background:transparent;color:#bcc1c6;border-color:transparent}
+  body .tabs .tab.active {box-shadow:inset 0 2px rgb(var(--theme-rgb))}
+}
+body .card,body .referee-tree-mode-entry,body .stats-bar,body .modal-box,body .ref-panel,
+body #tab-tools .draw-pane,body #tab-setup .setup-card,body .referee-bracket-mode {
+  color:var(--text);border-color:var(--edge);
+  background:var(--glass);
+  box-shadow:inset 0 1px #d4fbff0d,0 10px 24px #0002;
+}
+body #tab-standings #welcomeV38 {
+  background:radial-gradient(ellipse 66% 100% at 50% -50%,rgba(var(--theme-rgb),.2),transparent),
+    var(--glass);border-color:var(--edge);
+}
+body .card-title,body .modal-title,body .field-label,body .setup-card h3,body .setup-steps li,
+body .referee-tree-mode-title,body .card h2,body .card h3,body #cloudRecentEvents summary {color:#edf7ff}
+body .card-sub,body .referee-tree-mode-note,body .text-muted,body .field-hint,
+body #tab-tools :is(.toolbox-subtitle,.prize-subtitle),body .cloud-status,body .cloud-last-check {color:#b1b8c1}
+body #tab-setup .text-input,body .text-input,body .select-input,body select,body textarea,body .draw-name-input,
+body .search-input,body #bracketSearch,body .referee-zoom-group,body .bracket-more-btn,
+body .bracket-search-input,body .bracket-zoom-group,body .bracket-current-btn {
+  background-color:#060708;border-color:#32363a;color:#eaf6ff;
+}
+body :is(input,textarea)::placeholder {color:#959ca6;opacity:1}
+body :is(.text-input,select,textarea):focus {
+  border-color:var(--cyan-soft);box-shadow:0 0 0 3px rgba(var(--theme-rgb),.11);
+}
+body .btn.btn-primary,body #tab-standings #welcomeV38 .btn-primary {
+  background:linear-gradient(110deg,rgb(var(--ui-ff9f24)),rgb(var(--ui-ffda91)));
+  color:#04131e;border-color:#ffffff45;
+  box-shadow:inset 0 1px 0 #ffffff55,0 5px 20px rgba(var(--theme-rgb),.13);
+}
+body button:focus-visible {outline:2px solid var(--cyan-soft);outline-offset:2px}
+body .bracket-match:not(.is-next,.is-live,.final-match,.bronze-match,.done) {border-color:#383b3e}
+body .bracket-match:not(.final-match,.bronze-match) .bracket-slot:not(.winner,.loser,.search-hit) {
+  background-color:#16181a;
+}
+body .bracket-match.is-live .bracket-slot:not(.winner,.loser) {background-color:#21181b}
+body .bracket-match.is-next .bracket-slot:not(.winner,.loser) {background-color:#201e18}
+body .referee-bracket-head .btn-dark {background-color:#151618;border-color:var(--edge);color:#dee2e8}
+body #cloudModal {isolation:isolate;background:radial-gradient(ellipse 32% 23% at 50% 12%,rgba(var(--tint),.12),transparent 93%),var(--mist),#000}
+#cloudModal::before {
+  content:'';pointer-events:none;position:absolute;z-index:-1;
+  width:min(100%,540px,max(0px,calc(120dvh - 600px)));aspect-ratio:1200 / 454;
+  left:50%;top:max(0px,calc(25% - 108px));transform:translate(-50%,-50%);
+  background:var(--prism-image) center top / 100% auto no-repeat;
+  filter:var(--prism-filter);mix-blend-mode:screen;
+  mask-image:linear-gradient(transparent,#000 12%,#000 90%,transparent),linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-composite:intersect;
+}
+#cloudModal>.modal-box {
+  background:linear-gradient(142deg,rgba(var(--tint),.085),transparent 38%,rgba(var(--tint),.03)),#0c0d0e;
+  border-color:rgba(var(--tint),.29);
+  box-shadow:0 20px 80px #0009,inset 0 1px 0 rgba(var(--tint),.16),0 0 60px rgba(var(--tint),.066);
+}
+#cloudModal .cloud-dialog-close {background:#131517;border-color:#303437;color:#d5dce4}
+#cloudModalIcon {color:var(--cyan-soft)}
+#cloudModal .cloud-tabs {background:#060708;box-shadow:inset 0 0 0 1px #2c3034}
+#cloudModal .cloud-tab {color:#bfc3c8}
+#cloudModal .cloud-tab.active {background:rgba(var(--theme-rgb),.1);color:var(--cyan-soft);box-shadow:inset 0 0 0 1px rgba(var(--theme-rgb),.26)}
+#cloudModal #cloudRecentEvents summary {color:#d0d2d6}
+@media(hover:hover) {
+  body .btn-primary:enabled:hover {filter:brightness(1.08)}
+  body .btn-dark:enabled:hover,body .tab:not(.active):hover{background-color:#24272a}
+}
+body:not(.referee-view) .header {background:transparent}
+body .compact-display>summary,body .bracket-search-box,body .referee-status-summary span,
+body .player-info>summary,body .chip-input-wrap,body .player-info-panel,body .setup-card .text-input {
+  background-color:#0c0d0e; border-color:#32363a; color:#d8dde3;
+}
+body .bracket-search-box .bracket-search-input {background-color:transparent}
+body .bracket-match.done .bracket-slot.loser {background-color:#0c0d0e}
+body .stats-bar .stats-bar-progress {background-color:#292b2d}
+@media (max-height:560px) {#cloudModal::before {opacity:0}}
+@media (min-width:900px) {
+  body:not(.referee-view) .header .identity-card::after {
+    background-size:130% auto;background-position:50% 34%;width:340px;
+  }
+}
+body #tab-standings #bracketSection,body #tab-referee #refereeBracketView,
+body #tab-standings #statsBarV38,body #tab-setup .setup-card {
+  background:var(--glass);border-color:var(--edge);
+}
+
+/* Waiting-list editor sits inside the draw panel. Keep its original dimensions. */
+#tab-tools #drawNamesInput {
+  --field-light:.105;
+  background:linear-gradient(155deg,rgba(var(--tint),var(--field-light)),transparent 63%),
+             linear-gradient(0deg,rgba(var(--tint),.024),transparent 35%),#040506;
+  border-color:rgba(var(--tint),.40);
+  box-shadow:inset 0 3px 12px #0008,0 1px 0 #ffffff0b;
+  color:#f5f7fa;
+  caret-color:var(--cyan-soft);
+  scrollbar-color:rgba(var(--tint),.46) transparent;
+}
+#tab-tools #drawNamesInput::placeholder {
+  color:#adb8c1;
+  color:color-mix(in srgb, var(--cyan-soft) 32%, #abb2bc);
+}
+#tab-tools #drawNamesInput:focus {
+  --field-light:.16;
+  border-color:var(--cyan-soft);
+  box-shadow:inset 0 2px 10px #0009,0 0 16px rgba(var(--tint),.16);
+}
+#tab-tools #drawNamesInput:focus-visible {outline-color:rgba(var(--tint),.52)}
+#tab-tools #drawNamesInput::selection {background:var(--cyan-soft);color:#080a0d}

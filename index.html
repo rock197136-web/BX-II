@@ -6,14 +6,14 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="V3.47">
-<title>BX-II 對戰系統 V3.47</title>
+<meta name="app-version" content="V3.48">
+<title>BX-II 對戰系統 V3.48</title>
 <link rel="icon" type="image/jpeg" href="assets/app-icon-192.jpg?v=20261202">
 <link rel="apple-touch-icon" href="assets/app-icon-192.jpg?v=20261202">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="BX-II 對戰系統">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0b0b0b">
+<meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="referrer" content="no-referrer">
@@ -22,8 +22,8 @@
 <meta property="og:url" content="https://rock197136-web.github.io/BX-II/?share=v8">
 <meta property="og:title" content="BX-II 對戰系統">
 <meta property="og:description" content="賽事資料、即時戰況與對戰管理。">
-<meta property="og:image" content="https://rock197136-web.github.io/BX-II/bx-ii-preview-glass-v3.jpg">
-<meta property="og:image:secure_url" content="https://rock197136-web.github.io/BX-II/bx-ii-preview-glass-v3.jpg">
+<meta property="og:image" content="https://rock197136-web.github.io/BX-II/bx-ii-preview-glass-v3.jpg?v=20261212">
+<meta property="og:image:secure_url" content="https://rock197136-web.github.io/BX-II/bx-ii-preview-glass-v3.jpg?v=20261212">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/jpeg">
@@ -31,14 +31,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="BX-II 對戰系統">
 <meta name="twitter:description" content="賽事資料、即時戰況與對戰管理。">
-<meta name="twitter:image" content="https://rock197136-web.github.io/BX-II/bx-ii-preview-glass-v3.jpg">
-<meta name="twitter:image:src" content="https://rock197136-web.github.io/BX-II/bx-ii-preview-glass-v3.jpg">
+<meta name="twitter:image" content="https://rock197136-web.github.io/BX-II/bx-ii-preview-glass-v3.jpg?v=20261212">
+<meta name="twitter:image:src" content="https://rock197136-web.github.io/BX-II/bx-ii-preview-glass-v3.jpg?v=20261212">
 <meta name="twitter:image:alt" content="BX-II 對戰系統">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700;900&family=Space+Grotesk:wght@500&family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700;900&family=Space+Grotesk:wght@500&family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap"></noscript>
-<link rel="stylesheet" href="base.css?v=3.47.20261209.2">
+<link rel="stylesheet" href="base.css?v=3.48.20261212.1">
 <style>
 @media(max-width:760px){
   #tab-setup #playerInputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));align-content:start;gap:6px;padding:6px;max-height:52vh;overflow:auto}
@@ -57,8 +57,18 @@
   }
 }
 </style>
+<link rel="stylesheet" href="neon.css?v=3.48.20261212.1">
 </head>
 <body>
+<svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;pointer-events:none">
+  <defs><filter id="bx-prism" color-interpolation-filters="sRGB">
+    <feColorMatrix type="matrix" values="0 .16 .84 0 0  .38 .91 0 0 0  1.05 .12 0 0 0  0 0 0 1 0"/>
+  </filter>
+  <filter id="bx-rose" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1.04 .15 0 0 0 .04 .47 .52 0 0 .32 .61 .21 0 0 0 0 0 1 0"/></filter>
+  <filter id="bx-violet" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".46 .38 .28 0 0 .08 .43 .49 0 0 1.05 .12 0 0 0 0 0 0 1 0"/></filter>
+  <filter id="bx-clawgreen" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".17 .68 .2 0 0 1 .22 0 0 0 0 .18 .82 0 0 0 0 0 1 0"/></filter>
+  </defs>
+</svg>
 
 <!-- =========================================================
      CLOUD SYNC (Firebase) — optional, for cross-device use
@@ -499,12 +509,12 @@
   <div class="header-inner">
     <div class="header-top">
       <div class="logo"><img class="logo-img" src="assets/logo.webp" alt="BX-II 對戰系統" /></div>
-      <div class="header-release-row"><span class="site-badge">BX-II 獨立副站</span>
+      <div class="header-release-row">
         <button class="pwa-install-btn" id="pwaInstallBtn" type="button" onclick="requestPWAInstall()" aria-label="將網站安裝到手機主畫面">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 18h6M12 6v7m-3-3 3 3 3-3"/></svg>
           <span id="pwaInstallLabel">加入主畫面</span>
         </button>
-        <button class="version-info" type="button" onclick="openUpdateNotes()" aria-label="V3.47，12 月 2 日更新，BX-II 副站創立">V3.47 <span aria-hidden="true">·</span> <span class="version-date">更新日期 12/02</span> <svg class="version-announcement" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3Z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></button>
+        <button class="version-info" type="button" onclick="openUpdateNotes()" aria-label="V3.48，12 月 12 日更新，查看更新摘要">V3.48 <span aria-hidden="true">·</span> <span class="version-date">更新日期 12/12</span> <svg class="version-announcement" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3Z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></button>
       </div>
     </div>
     <div class="identity-card">
@@ -1385,11 +1395,11 @@
 </div>
 
 
-<script src="app.js?v=bx-ii-3.47.1"></script>
+<script src="app.js?v=bx-ii-3.48.20261212.1"></script>
 
 
 <dialog id="bxManual" aria-labelledby="bxGuideTitle">
-  <div class="bx-guide-head"><div><h2 id="bxGuideTitle">網站使用說明書</h2><p>V3.47　現場操作指南</p></div><button class="bx-guide-close" type="button" onclick="closeBXManual()" autofocus>關閉</button></div>
+  <div class="bx-guide-head"><div><h2 id="bxGuideTitle">網站使用說明書</h2><p>V3.48　現場操作指南</p></div><button class="bx-guide-close" type="button" onclick="closeBXManual()" autofocus>關閉</button></div>
   <div class="bx-guide-scroll" id="bxGuideScroll">
     <section class="guide-start"><h3>現在要做什麼？</h3><div><button type="button" onclick="jumpBXManual('setup')"><strong>賽前準備</strong><span>設定與點名 →</span></button><button type="button" onclick="jumpBXManual('tree')"><strong>現場執裁</strong><span>開場與判勝 →</span></button><button type="button" onclick="jumpBXManual('draw')"><strong>候補唱名</strong><span>抽籤與名單 →</span></button></div></section>
     <label class="bx-guide-search-label" for="bxGuideSearch">搜尋功能或問題</label>

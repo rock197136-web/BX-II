@@ -29,7 +29,7 @@ const BRACKET_THEMES = {
   clawgreen: { label:'魔爪綠', hex:'#7cff00', rgb:'124,255,0',  oppositeRgb:'196,60,255' }
 };
 const BRACKET_THEME_KEY = 'bx-ii:beyblade-x-bracket-theme';
-const BRACKET_THEME_DEFAULT = 'amber';
+const BRACKET_THEME_DEFAULT = 'cyan';
 
 function populateThemeSelect(){
   const list = document.getElementById('bracketThemeList');
@@ -8187,16 +8187,13 @@ function openUpdateNotes(){
   const message = document.getElementById('customModalMessage');
   message.innerHTML = `
     <div class="update-notes">
-      <div class="update-notes-date">更新日期 2026/12/02</div>
+      <div class="update-notes-date">更新日期 2026/12/12</div>
       <section class="update-notes-section">
         <h4 class="update-notes-heading">近期改動</h4>
         <ul class="update-notes-list">
-          <li>BX-II 獨立副站正式創立，使用專屬 Firebase 專案與獨立賽事資料。</li>
-          <li>優化雲端同步，減少重複讀取與未變更資料的寫入，保留完整賽程與即時比分。</li>
-          <li>監聽失敗時只重連異常部分，保留正常賽程連線，減少整份賽程重讀。</li>
-          <li>配額耗盡或權限失效時，已載入賽程的裁判自動轉為單機救援，不需重新載入，可繼續計分、撤銷與晉級。</li>
-          <li>單機救援持續備份比分與裁判台配置，可下載賽程備份或還原；救援期間不推播，重新連線前請核對賽果。</li>
-          <li>頒獎區採用新版高低排版，放大冠軍姓名，提升名次辨識度。</li>
+          <li>全站改用黑底柔光，琉璃 X 和背景光暈會跟著你選的主題色變化。</li>
+          <li>移除頁首的「BX-II 獨立副站」標籤，保留加入主畫面與版本公告。</li>
+          <li>候補抽籤的名單輸入框改用深色底與主題色邊框，輸入時會亮起，方便核對名單。</li>
         </ul>
       </section>
     </div>`;
